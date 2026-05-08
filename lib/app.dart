@@ -4,6 +4,7 @@ import 'package:isango_app/screens/auth/sign_up_screen.dart';
 import 'package:isango_app/screens/home/home_screen.dart';
 import 'package:isango_app/screens/saved/saved_screen.dart';
 import 'package:isango_app/screens/settings/settings_screen.dart';
+import 'package:isango_app/screens/shared/placeholder_screen.dart';
 import 'package:isango_app/screens/submit/submit_screen.dart';
 
 import 'core/constants/app_routes.dart';
@@ -22,6 +23,11 @@ class IsangoApp extends StatelessWidget {
       routes: {
         AppRoutes.login: (context) => const LoginScreen(),
         AppRoutes.signUp: (context) => const SignUpScreen(),
+        AppRoutes.verifyEmail: (context) => const IsangoPlaceholderScreen(
+              title: 'Verify your email',
+              message:
+                  "We'll send a verification link in a future iteration. For now, this confirms the sign-up flow handed off correctly.",
+            ),
         AppRoutes.home: (context) => const HomeScreen(),
         AppRoutes.saved:(context) => const SavedScreen(),
         AppRoutes.submitEvent:(context) => const SubmitScreen(),
