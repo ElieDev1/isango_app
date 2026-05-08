@@ -4,6 +4,7 @@ import 'package:isango_app/core/theme/app_colors.dart';
 import 'package:isango_app/core/theme/app_radii.dart';
 import 'package:isango_app/core/theme/app_spacing.dart';
 import 'package:isango_app/core/theme/app_text_styles.dart';
+import 'package:isango_app/screens/auth/login_screen.dart' show isUniversityEmail;
 
 typedef SignUpRequest = Future<void> Function({
   required String name,
@@ -31,6 +32,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool _obscureConfirm = true;
   bool _isSubmitting = false;
   String? _submissionError;
+  bool _emailInvalid = false;
 
   @override
   void dispose() {
@@ -84,9 +86,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   String? _validateEmail(String? value) {
     final input = value?.trim() ?? '';
-    if (input.isEmpty) return 'Enter your email';
-    final emailRegex = RegExp(r'^[\w\.-]+@[\w\.-]+\.\w+$');
-    if (!emailRegex.hasMatch(input)) return 'Enter a valid email address';
+    if (input.isEmpty) {
+      _emailInvalid = true;
+      return 'Enter your email';
+    }
+    if (!isUniversityEmail(input)) {
+      _emailInvalid = true;
+      return 'Please use a valid university email address';
+    }
+    _emailInvalid = false;
     return null;
   }
 
@@ -103,23 +111,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return null;
   }
 
-  void _goToSignIn() {
-    Navigator.of(context).pushReplacementNamed(AppRoutes.login);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.mistBackground,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back, color: AppColors.logisticsNavy),
           tooltip: 'Back',
           onPressed: _isSubmitting
               ? null
               : () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('Create account'),
+        title: const Text(
+          'Create Account',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppColors.logisticsNavy,
+          ),
+        ),
+        centerTitle: true,
       ),
       body: SafeArea(
         child: Center(
@@ -137,32 +149,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        width: 72,
-                        height: 72,
-                        decoration: BoxDecoration(
-                          color: AppColors.paleSignalBlue,
-                          borderRadius: BorderRadius.circular(AppRadii.card),
-                        ),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.person_add_alt_1_outlined,
-                          size: 36,
-                          color: AppColors.logisticsNavy,
-                        ),
+                      const Text(
+                        'Join your campus community to never miss an event.',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.body,
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      const Text('Join Isango', style: AppTextStyles.display),
-                      const SizedBox(height: AppSpacing.xs),
-                      const Text(
-                        'Create an account to share and follow events across the UR community.',
-                        style: AppTextStyles.bodyMuted,
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
                       if (_submissionError != null) ...[
-                        _SubmissionErrorBanner(message: _submissionError!),
+                        _ErrorBanner(message: _submissionError!),
                         const SizedBox(height: AppSpacing.md),
                       ],
+                      const _FieldLabel('Full Name'),
+                      const SizedBox(height: AppSpacing.xs),
                       TextFormField(
                         key: const Key('signup_name_field'),
                         controller: _nameController,
@@ -171,11 +169,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         autofillHints: const [AutofillHints.name],
                         validator: _validateName,
                         decoration: const InputDecoration(
-                          labelText: 'Display name',
+                          hintText: 'John Doe',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
+                      _FieldLabel(
+                        'University Email',
+                        color: _emailInvalid ? AppColors.criticalRed : null,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
                       TextFormField(
                         key: const Key('signup_email_field'),
                         controller: _emailController,
@@ -185,12 +188,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         autofillHints: const [AutofillHints.email],
                         validator: _validateEmail,
                         decoration: const InputDecoration(
-                          labelText: 'Email',
-                          hintText: 'you@stud.ur.ac.rw',
+                          hintText: 'student@stud.ur.ac.rw',
                           prefixIcon: Icon(Icons.mail_outline),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
+                      const _FieldLabel('Password'),
+                      const SizedBox(height: AppSpacing.xs),
                       TextFormField(
                         key: const Key('signup_password_field'),
                         controller: _passwordController,
@@ -199,14 +203,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         autofillHints: const [AutofillHints.newPassword],
                         validator: _validatePassword,
                         decoration: InputDecoration(
-                          labelText: 'Password',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             tooltip: _obscurePassword ? 'Show' : 'Hide',
                             icon: Icon(
                               _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
                             ),
                             onPressed: () => setState(
                               () => _obscurePassword = !_obscurePassword,
@@ -215,6 +218,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
+                      const _FieldLabel('Confirm Password'),
+                      const SizedBox(height: AppSpacing.xs),
                       TextFormField(
                         key: const Key('signup_confirm_field'),
                         controller: _confirmController,
@@ -223,14 +228,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         validator: _validateConfirm,
                         onFieldSubmitted: (_) => _handleSignUp(),
                         decoration: InputDecoration(
-                          labelText: 'Confirm password',
-                          prefixIcon: const Icon(Icons.lock_outline),
+                          prefixIcon: const Icon(Icons.lock_reset_outlined),
                           suffixIcon: IconButton(
                             tooltip: _obscureConfirm ? 'Show' : 'Hide',
                             icon: Icon(
                               _obscureConfirm
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
                             ),
                             onPressed: () => setState(
                               () => _obscureConfirm = !_obscureConfirm,
@@ -238,16 +242,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      const _VerifyEmailNote(),
                       const SizedBox(height: AppSpacing.lg),
                       FilledButton(
                         key: const Key('signup_submit_button'),
                         style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(AppRadii.button),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         onPressed: _isSubmitting ? null : _handleSignUp,
@@ -261,11 +267,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   color: AppColors.cardWhite,
                                 ),
                               )
-                            : const Text('Create account'),
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  Text('Create Account'),
+                                  SizedBox(width: AppSpacing.xs),
+                                  Icon(Icons.arrow_forward, size: 18),
+                                ],
+                              ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      const SizedBox(height: AppSpacing.md),
+                      const Text(
+                        'We will send you a verification link to your email after you sign up.',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyMuted,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text(
                             'Already have an account?',
@@ -273,7 +293,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           ),
                           TextButton(
                             key: const Key('signup_signin_link'),
-                            onPressed: _isSubmitting ? null : _goToSignIn,
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.xs,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: _isSubmitting
+                                ? null
+                                : () => Navigator.of(context)
+                                    .pushReplacementNamed(AppRoutes.login),
                             child: const Text('Sign in'),
                           ),
                         ],
@@ -290,43 +321,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 }
 
-class _VerifyEmailNote extends StatelessWidget {
-  const _VerifyEmailNote();
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text, {this.color});
+
+  final String text;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.safetyOrange.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadii.input),
-        border: Border.all(
-          color: AppColors.safetyOrange.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.mark_email_unread_outlined,
-            color: AppColors.safetyOrange,
-            size: 20,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              "We'll send a verification email next so you can confirm your address.",
-              style: AppTextStyles.bodyMuted,
-            ),
-          ),
-        ],
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: color ?? AppColors.nearBlackInk,
       ),
     );
   }
 }
 
-class _SubmissionErrorBanner extends StatelessWidget {
-  const _SubmissionErrorBanner({required this.message});
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message});
 
   final String message;
 

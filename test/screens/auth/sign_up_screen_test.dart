@@ -70,6 +70,34 @@ void main() {
     expect(find.text('Passwords do not match'), findsOneWidget);
   });
 
+  testWidgets('rejects non-university email', (tester) async {
+    await tester.pumpWidget(_buildHarness());
+
+    await tester.enterText(
+      find.byKey(const Key('signup_name_field')),
+      'Elie Test',
+    );
+    await tester.enterText(
+      find.byKey(const Key('signup_email_field')),
+      'student@gmail.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('signup_password_field')),
+      'secret123',
+    );
+    await tester.enterText(
+      find.byKey(const Key('signup_confirm_field')),
+      'secret123',
+    );
+
+    await _tapSubmit(tester);
+
+    expect(
+      find.text('Please use a valid university email address'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Sign in link navigates to /login', (tester) async {
     await tester.pumpWidget(_buildHarness());
 
